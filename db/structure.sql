@@ -2618,6 +2618,23 @@ CREATE TABLE public.user_sessions (
 
 
 --
+-- Name: user_totps; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.user_totps (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    user_id uuid NOT NULL,
+    secret_encrypted text NOT NULL,
+    confirmed_at timestamp with time zone,
+    last_used_step bigint,
+    failed_attempts integer DEFAULT 0 NOT NULL,
+    locked_until timestamp with time zone,
+    created_at timestamp with time zone DEFAULT now(),
+    updated_at timestamp with time zone DEFAULT now()
+);
+
+
+--
 -- Name: users; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -3283,6 +3300,14 @@ ALTER TABLE ONLY public.user_sessions
 
 ALTER TABLE ONLY public.user_sessions
     ADD CONSTRAINT user_sessions_token_hash_key UNIQUE (token_hash);
+
+
+--
+-- Name: user_totps user_totps_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.user_totps
+    ADD CONSTRAINT user_totps_pkey PRIMARY KEY (id);
 
 
 --
@@ -4595,6 +4620,13 @@ CREATE UNIQUE INDEX index_user_password_resets_on_user_id ON public.user_passwor
 
 
 --
+-- Name: index_user_totps_on_user_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_user_totps_on_user_id ON public.user_totps USING btree (user_id);
+
+
+--
 -- Name: index_users_on_autocomplete; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -5750,6 +5782,13 @@ CREATE TRIGGER update_updated_at_column_of_usage_terms BEFORE UPDATE ON public.u
 
 
 --
+-- Name: user_totps update_updated_at_column_of_user_totps; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER update_updated_at_column_of_user_totps BEFORE UPDATE ON public.user_totps FOR EACH ROW WHEN ((old.* IS DISTINCT FROM new.*)) EXECUTE FUNCTION public.update_updated_at_column();
+
+
+--
 -- Name: users update_updated_at_column_of_users; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -5803,6 +5842,13 @@ CREATE TRIGGER user_sessions_audit_change AFTER INSERT OR DELETE OR UPDATE ON pu
 --
 
 CREATE TRIGGER user_sessions_clean_expired AFTER INSERT ON public.user_sessions FOR EACH ROW EXECUTE FUNCTION public.user_sessions_clean_expired();
+
+
+--
+-- Name: user_totps user_totps_audit_change; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER user_totps_audit_change AFTER INSERT OR DELETE OR UPDATE ON public.user_totps FOR EACH ROW EXECUTE FUNCTION public.audit_change();
 
 
 --
@@ -6156,6 +6202,14 @@ ALTER TABLE ONLY public.api_clients
 
 ALTER TABLE ONLY public.groups_users
     ADD CONSTRAINT fk_rails_4e63edbd27 FOREIGN KEY (group_id) REFERENCES public.groups(id) ON UPDATE CASCADE ON DELETE CASCADE;
+
+
+--
+-- Name: user_totps fk_rails_55471fbc5f; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.user_totps
+    ADD CONSTRAINT fk_rails_55471fbc5f FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
 
 
 --
@@ -6749,6 +6803,7 @@ ALTER TABLE ONLY public.zencoder_jobs
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('82'),
 ('81'),
 ('80'),
 ('8'),
