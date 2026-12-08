@@ -3,7 +3,7 @@
     name: '{{database.user}}-readonly'
     role_attr_flags: LOGIN
     login_user: root
-    login_port: 5415
+    login_port: "{{ database.port }}"
 
 - name: grant read for {{database.user}}-readonly on madek
   postgresql_privs:
@@ -15,7 +15,7 @@
     state: present
     type: default_privs
     login_user: root
-    login_port: 5415
+    login_port: "{{ database.port }}"
 
 - name: grand exec for {{database.user}}-readonly on madek
   postgresql_privs:
@@ -27,4 +27,4 @@
     state: present
     type: function
     login_user: root
-    login_port: 5415
+    login_port: "{{ database.port }}"

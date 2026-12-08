@@ -12,12 +12,12 @@
     set -euo pipefail
 
     ICU_LOCALE="{{ icu_locale | default('de-CH') }}" \
-    CREATEDB=/usr/lib/postgresql/15/bin/createdb \
+    CREATEDB=/usr/lib/postgresql/{{ postgres_version }}/bin/createdb \
       {{madek_datalayer_dir}}/bin/create-db \
       --port {{database.port}} \
       {{database.name}}
 
-    /usr/lib/postgresql/15/bin/pg_restore \
+    /usr/lib/postgresql/{{ postgres_version }}/bin/pg_restore \
       --port {{database.port}} --disable-triggers \
       -x -O -d {{database.name}} \
       {{madek_datalayer_dir}}/db/seeds.pgbin
