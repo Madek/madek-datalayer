@@ -1,6 +1,7 @@
 SET statement_timeout = 0;
 SET lock_timeout = 0;
 SET idle_in_transaction_session_timeout = 0;
+SET transaction_timeout = 0;
 SET client_encoding = 'UTF8';
 SET standard_conforming_strings = on;
 SELECT pg_catalog.set_config('search_path', '', false);
@@ -1722,8 +1723,8 @@ CREATE TABLE public.auth_systems_users (
 
 CREATE TABLE public.collection_api_client_permissions (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
-    get_metadata_and_previews boolean DEFAULT false NOT NULL,
-    edit_metadata_and_relations boolean DEFAULT false NOT NULL,
+    get_metadata_and_previews boolean DEFAULT false CONSTRAINT collection_api_client_permis_get_metadata_and_previews_not_null NOT NULL,
+    edit_metadata_and_relations boolean DEFAULT false CONSTRAINT collection_api_client_permi_edit_metadata_and_relation_not_null NOT NULL,
     collection_id uuid NOT NULL,
     api_client_id uuid NOT NULL,
     updator_id uuid,
@@ -1756,7 +1757,7 @@ CREATE TABLE public.collection_collection_arcs (
 CREATE TABLE public.collection_group_permissions (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     get_metadata_and_previews boolean DEFAULT false NOT NULL,
-    edit_metadata_and_relations boolean DEFAULT false NOT NULL,
+    edit_metadata_and_relations boolean DEFAULT false CONSTRAINT collection_group_permission_edit_metadata_and_relation_not_null NOT NULL,
     collection_id uuid NOT NULL,
     group_id uuid NOT NULL,
     updator_id uuid,
@@ -1790,7 +1791,7 @@ CREATE TABLE public.collection_media_entry_arcs (
 CREATE TABLE public.collection_user_permissions (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     get_metadata_and_previews boolean DEFAULT false NOT NULL,
-    edit_metadata_and_relations boolean DEFAULT false NOT NULL,
+    edit_metadata_and_relations boolean DEFAULT false CONSTRAINT collection_user_permissions_edit_metadata_and_relation_not_null NOT NULL,
     edit_permissions boolean DEFAULT false NOT NULL,
     collection_id uuid NOT NULL,
     user_id uuid,
@@ -2174,7 +2175,7 @@ CREATE TABLE public.media_entries (
 
 CREATE TABLE public.media_entry_api_client_permissions (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
-    get_metadata_and_previews boolean DEFAULT false NOT NULL,
+    get_metadata_and_previews boolean DEFAULT false CONSTRAINT media_entry_api_client_permi_get_metadata_and_previews_not_null NOT NULL,
     get_full_size boolean DEFAULT false NOT NULL,
     media_entry_id uuid NOT NULL,
     api_client_id uuid NOT NULL,
@@ -2191,7 +2192,7 @@ CREATE TABLE public.media_entry_api_client_permissions (
 
 CREATE TABLE public.media_entry_group_permissions (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
-    get_metadata_and_previews boolean DEFAULT false NOT NULL,
+    get_metadata_and_previews boolean DEFAULT false CONSTRAINT media_entry_group_permission_get_metadata_and_previews_not_null NOT NULL,
     get_full_size boolean DEFAULT false NOT NULL,
     edit_metadata boolean DEFAULT false NOT NULL,
     media_entry_id uuid NOT NULL,
@@ -2263,7 +2264,7 @@ CREATE TABLE public.meta_data (
     collection_id uuid,
     created_by_id uuid,
     meta_data_updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    json jsonb,
+    "json" jsonb,
     other_media_entry_id uuid,
     CONSTRAINT check_valid_type CHECK (((type)::text = ANY (ARRAY[('MetaDatum::JSON'::character varying)::text, ('MetaDatum::Keywords'::character varying)::text, ('MetaDatum::MediaEntry'::character varying)::text, ('MetaDatum::People'::character varying)::text, ('MetaDatum::Roles'::character varying)::text, ('MetaDatum::Text'::character varying)::text, ('MetaDatum::TextDate'::character varying)::text]))),
     CONSTRAINT media_entry_type_consistent CHECK (((((type)::text <> 'MetaDatum::MediaEntry'::text) AND (other_media_entry_id IS NULL)) OR (((type)::text = 'MetaDatum::MediaEntry'::text) AND (other_media_entry_id IS NOT NULL))))
@@ -2331,7 +2332,7 @@ CREATE TABLE public.notification_cases (
 CREATE TABLE public.notification_cases_users_settings (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     user_id uuid NOT NULL,
-    notification_case_label character varying NOT NULL,
+    notification_case_label character varying CONSTRAINT notification_cases_users_setti_notification_case_label_not_null NOT NULL,
     email_frequency character varying DEFAULT 'daily'::character varying NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL

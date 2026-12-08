@@ -3,7 +3,7 @@ include:
 
 traits:
   mise: true
-  PostgreSQL 15: true
+  PostgreSQL 18: true
 
 scripts:
 

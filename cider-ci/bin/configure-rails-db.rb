@@ -9,8 +9,8 @@ db_config = {
   'encoding' => 'unicode',
   'host' => 'localhost',
   'pool' => 3,
-  'port' => ENV['PG15PORT'],
-  'username' => ENV['PG15USER'],
+  'port' => ENV['PG18PORT'],
+  'username' => ENV['PG18USER'],
   'password' =>  ENV['PGPASSWORD'],
   'database' => ENV['DATABASE']}
 
