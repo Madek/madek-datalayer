@@ -21,7 +21,7 @@ Group={{madek_datalayer_user}}
 Environment=PATH={{madek_datalayer_ruby_dir}}/bin:/usr/local/bin:/usr/bin:/bin
 Environment=RAILS_LOG_LEVEL=WARN
 Environment=RAILS_ENV=production
-Environment=SECRET_KEY_BASE={{secret_key_base}}
+EnvironmentFile={{madek_secrets_env_file}}
 
 ExecStart={{madek_datalayer_ruby_dir}}/bin/ruby -S \
     bundle exec rake db:migrate

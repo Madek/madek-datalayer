@@ -22,3 +22,7 @@
       development:
         <<: *DEFAULT
     dest: '{{madek_datalayer_dir}}/config/secrets.yml'
+    owner: root
+    group: "{{madek_datalayer_user}}"
+    mode: 0640
+  no_log: true
